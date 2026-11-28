@@ -58,7 +58,7 @@ export function parseSms(text: string, now: Date) {
   const parents = t.match(/PERSONNALITE THE ONE p\/\s*(.+?)\s+valor/i),
     master = t.match(/PERSONNALITE THE ONE final \d{4}\s*-\s*(.+?)\s+valor/i);
   let merchant: string | null = null,
-    card = /\bno seu ita[uú] final 9364\b/i.test(t) ? "master" : "visa",
+    card = /\bno seu ita[uú] final (?:7567|9364)\b/i.test(t) ? "master" : "visa",
     pais = false;
   if (parents) {
     card = "master";

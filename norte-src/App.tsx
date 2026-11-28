@@ -233,7 +233,9 @@ export default function App() {
   }, [load]);
   useEffect(() => {
     let wasHidden = document.visibilityState === "hidden";
+    const editingEntry = () => !!document.querySelector("dialog[open][aria-labelledby=edit-title]");
     const openNextMonth = () => {
+      if (editingEntry()) return;
       const today = new Date();
       setNow(today);
       setSelectedMonth(new Date(today.getFullYear(), today.getMonth() + 1, 1, 12));
@@ -242,7 +244,7 @@ export default function App() {
     };
     const refresh = () => {
       setNow(new Date());
-      if (document.visibilityState === "visible") void load();
+      if (document.visibilityState === "visible" && !editingEntry()) void load();
     };
     const visibilityChanged = () => {
       if (document.visibilityState === "hidden") {
@@ -376,10 +378,13 @@ export default function App() {
         .update(update.patch)
         .eq("user_id", uid)
         .in("id", update.ids)
-        .select("id");
+        .select(fields);
       if (error || data?.length !== update.ids.length)
         throw error ?? new Error("Alteração não confirmada");
-      setRows((old) => old.map((r) => update.ids.includes(r.id) ? { ...r, ...update.patch } as Entry : r));
+      const saved = new Map((data as Entry[]).map((entry) => [entry.id, entry]));
+      if (!update.ids.every((id) => Number(saved.get(id)?.valor) === update.patch.valor))
+        throw new Error("O valor salvo diverge do informado. Confira o lançamento e tente novamente.");
+      setRows((old) => old.map((entry) => saved.get(entry.id) ?? entry));
     }
     if (classified && (categoryChanged || classified.category !== categoryOf(row) || classified.subcategory !== row.subcategoria)) {
       const related = groupScope(rows, row, "all").map((r) => r.id);

@@ -1292,6 +1292,12 @@ it.each(["Só este", "Este e os próximos", "Todos"])("edita receita recorrente:
   const dlg = await screen.findByRole("dialog", { name: "Editar receita" });
   fireEvent.change(within(dlg).getByLabelText("Quanto entrou? (R$)"), { target: { value: "600000" } });
   fireEvent.click(within(dlg).getByRole("button", { name: scope }));
+  fireEvent.focus(window);
+  Object.defineProperty(document, "visibilityState", { configurable: true, value: "hidden" });
+  fireEvent(document, new Event("visibilitychange"));
+  Object.defineProperty(document, "visibilityState", { configurable: true, value: "visible" });
+  fireEvent(document, new Event("visibilitychange"));
+  expect(screen.getByRole("dialog", { name: "Editar receita" })).toBe(dlg);
   fireEvent.change(within(dlg).getByLabelText("Classificação da receita"), { target: { value: "reembolso_pais" } });
   fireEvent.click(within(dlg).getByRole("button", { name: "Salvar edição" }));
   await waitFor(() => expect(state.rows.filter((r) => r.valor === 6000)).toHaveLength(scope === "Todos" ? 3 : scope === "Este e os próximos" ? 2 : 1));
@@ -1299,6 +1305,14 @@ it.each(["Só este", "Este e os próximos", "Todos"])("edita receita recorrente:
   expect(state.rows.every((r) => r.recorrencia_id === "income-series" && r.tipo === "receita")).toBe(true);
   expect(state.rows.filter((r) => r.categoria === "reembolso_pais" && r.subcategoria_pais === "Pais").map((r) => r.id))
     .toEqual(scope === "Todos" ? ["income-0", "income-1", "income-2"] : scope === "Este e os próximos" ? ["income-1", "income-2"] : ["income-1"]);
+  cleanup();
+  render(<App />);
+  await currentMonth();
+  fireEvent.click(screen.getByRole("button", { name: "Lançamentos" }));
+  const selectedDay = screen.getByText(new Date(now.getFullYear(), now.getMonth(), 2).toLocaleDateString("pt-BR")).closest("section")!;
+  fireEvent.click(within(selectedDay).getByRole("button", { name: "Editar Salário 1" }));
+  const reopened = await screen.findByRole("dialog", { name: "Editar receita" });
+  expect((within(reopened).getByLabelText("Quanto entrou? (R$)") as HTMLInputElement).value).toBe("6.000,00");
 });
 
 it.each([

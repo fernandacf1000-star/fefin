@@ -168,11 +168,11 @@ export default function Ledger({
     ? splitInstallments(parseMoney(eValue), Number(eInstallments)) : [];
   const totalInstallments = !!(editing?.is_parcelado && editing.parcelamento_id && eScope !== "one");
   function chooseEditScope(next: "one" | "next" | "all") {
-    if (!editing) return;
+    if (!editing || next === eScope) return;
     setEScope(next);
-    const targets = groupScope(rows, editing, next);
-    const value = editing.is_parcelado && editing.parcelamento_id && next !== "one"
-      ? sumMoney(targets.map((r) => Number(r.valor)))
+    if (!editing.is_parcelado || !editing.parcelamento_id) return;
+    const value = next !== "one"
+      ? sumMoney(groupScope(rows, editing, next).map((r) => Number(r.valor)))
       : Number(editing.valor);
     setEValue(formatMoneyInput(value.toFixed(2)));
   }

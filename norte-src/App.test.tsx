@@ -1290,8 +1290,8 @@ it.each(["Só este", "Este e os próximos", "Todos"])("edita receita recorrente:
   fireEvent.click(screen.getByRole("button", { name: "Lançamentos" }));
   fireEvent.click(screen.getByRole("button", { name: "Editar Salário 1" }));
   const dlg = await screen.findByRole("dialog", { name: "Editar receita" });
-  fireEvent.click(within(dlg).getByRole("button", { name: scope }));
   fireEvent.change(within(dlg).getByLabelText("Quanto entrou? (R$)"), { target: { value: "600000" } });
+  fireEvent.click(within(dlg).getByRole("button", { name: scope }));
   fireEvent.change(within(dlg).getByLabelText("Classificação da receita"), { target: { value: "reembolso_pais" } });
   fireEvent.click(within(dlg).getByRole("button", { name: "Salvar edição" }));
   await waitFor(() => expect(state.rows.filter((r) => r.valor === 6000)).toHaveLength(scope === "Todos" ? 3 : scope === "Este e os próximos" ? 2 : 1));
